@@ -100,6 +100,29 @@ This repo has been made in order to track my DSA learning progress through savin
 - question 875. Koko eating bananas: solved by using modified binary search, again, just like the last question. The condition simply calculates the time taken for eating each pile by taking ceiling after dividing the bananas with current rate and calculating the total time taken. If it's within limit, we return true, otherwise false. The main loop checks this condition for each rate and shrinks the space accordingly. Since it is given that the hours will be &gt;= the number of piles, the seach space can be reduced to the average at minimum and the size of the largest pile at maximum. Finally, when lo = high, we return the result.
 - question 1095. Find in Mountain Array: solved by using one modified and 2 basic binary search. First we find the peak in the mountain array so that we can divide the array into an ascending and descending parts. We do an early check if the target is the peak itself or if the target is higher than the peak which means the target is most certainly not in the array. After that, we just run basic binary search on left and right sides with new limits and return the result. If never found, return -1.
 
+### 13. Bitwise XOR
+- question 268. Missing Number: solved by leveraging the property of xor operation to cancel out repeating terms. First we initialize the rangeXor with n since our range is between \[0, n\] but we can only index from 0 to n-1 and by initializing with n, we save the hassle of using two loops. Then we simply store the continuous xor of the range as well as the array's prefix. Note: by pigeon hole principle, the array will always not have one element from the given range. Finally, we return the xor of both the range and the prefix, since the missing element appears in range but not prefix, when we xor, all other terms basically cancel each other out except for the missing number from range xor.
+- question 137. Single Number II: solved by using a two bit counter to count and eliminate the number of occurances of the numbers. First, we must track the bits of the tracker, ones place and twos place since we need to count till 3, 2 bits give us 4 states to work with. The universal update rule is `bit ^= num & d(state)` where bit is the place of bit, num is the number to update the place with and d(state) is the change condition on which, iff it's true does this bit's state change. We want our state to change like `00 -> 01 -> 10 -> 00` which can be represented in a table like so:
+
+    | state | next        | ones flips? | twos flips? |
+    | ----- | ----------- | ----------- | ----------- |
+    | 00    | 01          | yes         | no          |
+    | 01    | 10          | yes         | yes         |
+    | 10    | 00          | no          | yes         |
+    | 11    | unreachable | don't care  | don't care  |
+
+    In our case, the update conditions are `dOnes = ~twos` and `dtwos = ones | twos` which means ones update when twos is 0 and twos update when either one or two is one. The rules can be learned from this:
+
+    | Operation    | Meaning                                                 |
+    | ------------ | ------------------------------------------------------- |
+    | `x ^ y`      | flip `x` where `y` is 1 (addition mod 2)                |
+    | `x & y`      | "only where both" (a gate, or a carry)                  |
+    | `x & ~y`     | force `x` to 0 where `y` is 1 (reset)                   |
+    | `x \| y`     | force `x` to 1 where `y` is 1                           |
+    | `num & cond` | apply an action only where a 1 arrived and `cond` holds |
+
+    Using this logic, we know our result lies in ones, which we return because the ones occuring 3 times cancel out and the one that appears once is in ones.
+
 ### 17. Monotonic Stack
 - question 503. Next Greater Element II: solved by tracking the current greatest element from the end of the list in a stack. If the current element is greater than the top of stack, the stack is popped until it's empty or the top element is greater than current element. We do this because there is no point in keeping track of smaller elements between two bigger elements, they just increase the seach time. We initialize the stack once because the array is cicrcular, meaning that for the last element, the next greater element could be at the start of the array. Then, finally, in the main loop, we pop the stack until an element greater than current element is found, then the top is pushed but if the stack becomes empty, i.e., the current element is the greatest, -1 is added to the result. Finally, the reverse of the result array is sent (because push adds element to the end). Alternate: Optimized by replacing reversing of array to index based, from 2n-2 to 0, we skip the 2n-1 because we would be duplicating n-1 element essentially. By going from 2n-2, we can eliminate double loops and only start putting things in result array once i is less than n. The result array has also been initialized with a fixed size and default values.
 - question 1019. Next Greater Node in Linked List: solved by globally tracking the result and stack, then creating a dfs function that dives into the linked list. The dfs function takes the current index and current node as arguments, then once it reaches the end of the linked list, it assigns a static array to the res variable of size i since the index of the last null node is the length of the list. We first explore the linked list till the end and when it starts returning, it is essentially the same logic as last question. Alternate: most common method seems to be converting the linked list to an array and basically redoing the last implementation. Another interesting method is to store pairs in the stack {value, index} and then modify the result array when popping.
